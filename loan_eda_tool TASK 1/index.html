@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loan Book Credit Risk EDA</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Retail lending analytics</p>
+        <h1>Loan Book Credit Risk EDA</h1>
+      </div>
+      <div class="header-actions">
+        <label class="compact-field">
+          Population
+          <select id="population-filter">
+            <option value="all">All records</option>
+            <option value="train">Train</option>
+            <option value="test">Test</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpi-strip" id="kpi-strip"></section>
+
+      <nav class="tabs" aria-label="EDA sections">
+        <button class="tab active" data-panel="overview-panel">Overview</button>
+        <button class="tab" data-panel="univariate-panel">Univariate</button>
+        <button class="tab" data-panel="bivariate-panel">Bivariate</button>
+        <button class="tab" data-panel="model-panel">Model</button>
+        <button class="tab" data-panel="business-panel">Business value</button>
+        <button class="tab" data-panel="quality-panel">Data quality</button>
+      </nav>
+
+      <section id="overview-panel" class="panel active">
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>IV leaderboard</h2>
+              <span class="muted">Full dataset</span>
+            </div>
+            <div id="iv-bars" class="bar-list"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Numeric correlation</h2>
+              <span class="muted">Includes target</span>
+            </div>
+            <div id="correlation-heatmap" class="heatmap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="univariate-panel" class="panel">
+        <div class="toolbar">
+          <label>
+            Feature
+            <select id="feature-select"></select>
+          </label>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2 id="distribution-title">Distribution</h2>
+              <span class="muted" id="feature-role"></span>
+            </div>
+            <div id="univariate-chart" class="chart"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Target split</h2>
+              <span class="muted">Default rate by bin</span>
+            </div>
+            <div id="target-chart" class="chart"></div>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>WoE and IV</h2>
+              <span class="pill" id="iv-pill"></span>
+            </div>
+            <div id="woe-chart" class="chart short"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Bin detail</h2>
+              <span class="muted">Bad means default</span>
+            </div>
+            <div class="table-wrap">
+              <table id="woe-table"></table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="bivariate-panel" class="panel">
+        <div class="toolbar">
+          <label>
+            X variable
+            <select id="x-select"></select>
+          </label>
+          <label>
+            Y variable
+            <select id="y-select"></select>
+          </label>
+          <label>
+            Plot
+            <select id="plot-mode">
+              <option value="auto">Auto</option>
+              <option value="scatter">Scatter</option>
+              <option value="heatmap">Default-rate heatmap</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid two">
+          <article class="card span">
+            <div class="section-heading">
+              <h2 id="bivariate-title">Relationship explorer</h2>
+              <span class="muted" id="sample-note"></span>
+            </div>
+            <div id="bivariate-chart" class="chart tall"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="model-panel" class="panel">
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>Logistic model lift</h2>
+              <span class="muted">Held-out test split</span>
+            </div>
+            <div id="model-kpis" class="model-kpis"></div>
+            <div class="table-wrap compact">
+              <table id="model-comparison-table"></table>
+            </div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Score deciles</h2>
+              <span class="muted">Highest risk first</span>
+            </div>
+            <div id="decile-chart" class="chart short"></div>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>Top coefficients</h2>
+              <span class="muted">Absolute value</span>
+            </div>
+            <div id="coefficient-bars" class="bar-list"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Model design</h2>
+              <span class="muted">Regulator-friendly</span>
+            </div>
+            <div class="note-list">
+              <p>Final estimator is L2-regularised logistic regression.</p>
+              <p>Performance lift comes from WoE risk bands, missingness signals, affordability ratios, credit-file flags, log transforms, and linear interaction terms.</p>
+              <p>WoE and IV are fitted only on the train split; the test split is held out for the reported AUC and KS.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="business-panel" class="panel">
+        <div class="toolbar business-toolbar">
+          <label>
+            Approval strategy
+            <select id="strategy-select">
+              <option value="balanced">Balanced growth</option>
+              <option value="conservative">Conservative risk</option>
+              <option value="growth">Volume growth</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <label class="range-field">
+            Approval rate
+            <input id="approval-slider" type="range" min="5" max="100" step="5" value="80" />
+          </label>
+          <div class="slider-readout" id="approval-readout">80%</div>
+        </div>
+
+        <section class="policy-hero">
+          <div>
+            <p class="eyebrow">Recommended policy view</p>
+            <h2 id="policy-title">Approve the lowest-risk applicants first</h2>
+            <p id="policy-narrative"></p>
+          </div>
+          <div class="policy-score">
+            <span>Risk cutoff</span>
+            <strong id="policy-cutoff"></strong>
+          </div>
+        </section>
+
+        <section class="kpi-strip policy-kpis" id="policy-kpis"></section>
+
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>Volume vs risk</h2>
+              <span class="muted">Approved portfolio</span>
+            </div>
+            <div id="volume-risk-chart" class="chart"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Precision vs recall</h2>
+              <span class="muted">Decline decision</span>
+            </div>
+            <div id="precision-recall-chart" class="chart"></div>
+          </article>
+        </div>
+
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>Policy comparison</h2>
+              <span class="muted">Every 10% approval step</span>
+            </div>
+            <div class="table-wrap">
+              <table id="policy-table"></table>
+            </div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Error costs</h2>
+              <span class="muted">Business interpretation</span>
+            </div>
+            <div class="note-list">
+              <p><strong>Decline precision</strong> is the default rate among applicants the policy rejects. Higher precision means fewer unnecessary declines.</p>
+              <p><strong>Default recall</strong> is the share of all actual defaults caught by declines. Higher recall means stronger loss control.</p>
+              <p><strong>Missed opportunity</strong> is good applicants declined. This is the growth and customer-experience cost of a stricter policy.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="quality-panel" class="panel">
+        <div class="grid two">
+          <article class="card">
+            <div class="section-heading">
+              <h2>Missingness</h2>
+              <span class="muted">Percent of rows</span>
+            </div>
+            <div id="missing-bars" class="bar-list"></div>
+          </article>
+          <article class="card">
+            <div class="section-heading">
+              <h2>Quality flags</h2>
+              <span class="muted">Model readiness checks</span>
+            </div>
+            <div id="quality-flags" class="flag-list"></div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="section-heading">
+            <h2>Column profile</h2>
+            <span class="muted">Full dataset</span>
+          </div>
+          <div class="table-wrap">
+            <table id="quality-table"></table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="eda_data.js"></script>
+    <script src="model_data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
